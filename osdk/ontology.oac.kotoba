@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-oil-distribution
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.oildistribution.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-oil-distribution")
+  (:iri-base "https://itonami.cloud/ns/oil-distribution#")
+
+  (class :oil-distribution/ProductTerminal
+    (:extends [:kotoba/Resource])
+    (:implements [:oil-distribution/DomainGovernedArtifact])
+    (:primary-key :oil-distribution/entityId)
+    (:required [:oil-distribution/entityId :oil-distribution/terminalCode :oil-distribution/capacityBpd :oil-distribution/commissionDate :oil-distribution/isActive])
+    (:invariant "No WriteEffect may transition to isExecuted=true unless the associated AttestationRecord has gatePassed=true and attestationCount >= 7.")
+    (:meaning "deny-by-default gate that blocks all write effects unless seven attestations are present"))
+
+  (class :oil-distribution/DistributionHub
+    (:extends [:kotoba/Resource])
+    (:implements [:oil-distribution/DomainGovernedArtifact])
+    (:primary-key :oil-distribution/entityId)
+    (:required [:oil-distribution/entityId :oil-distribution/hubCode :oil-distribution/storageCapacityM3 :oil-distribution/lastInventoryCheck :oil-distribution/isLocked])
+    (:invariant "A DescriptorSnapshot is never an executor; it declares intent but holds no write authority.")
+    (:meaning "immutable point-in-time capture of the actor manifest and pipeline topology"))
+
+  (class :oil-distribution/AttestationRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:oil-distribution/DomainGovernedArtifact])
+    (:primary-key :oil-distribution/entityId)
+    (:required [:oil-distribution/entityId :oil-distribution/didIdentifier :oil-distribution/attestationCount :oil-distribution/issuedAt :oil-distribution/gatePassed])
+    (:invariant "segmentDeclaration must match one of: upstream, midstream, refining, trading, shipping, distribution.")
+    (:meaning "formal assertion that this actor handles exactly one of the six oil segments"))
+
+  (class :oil-distribution/CellPlan
+    (:extends [:kotoba/Resource])
+    (:implements [:oil-distribution/DomainGovernedArtifact])
+    (:primary-key :oil-distribution/entityId)
+    (:required [:oil-distribution/entityId :oil-distribution/planVersion :oil-distribution/targetPipeline :oil-distribution/estimatedRecordCount :oil-distribution/generatedAt])
+    (:invariant "A CellPlan's estimatedRecordCount must be >= 0 and its targetPipeline must be a declared pipeline in the ActorManifest.")
+    (:meaning "enforces that a CellPlan describes write intent without performing the write"))
+
+  (class :oil-distribution/ActorManifest
+    (:extends [:kotoba/Resource])
+    (:implements [:oil-distribution/DomainGovernedArtifact])
+    (:primary-key :oil-distribution/entityId)
+    (:required [:oil-distribution/entityId :oil-distribution/actorName :oil-distribution/segmentDeclaration :oil-distribution/manifestSizeBytes :oil-distribution/lastUpdated])
+    (:invariant "isExecuted must remain false for all WriteEffects originating from this ontology; execution is delegated externally.")
+    (:meaning "ensures WriteEffects are data-only and never executed within this repository"))
+
+  (class :oil-distribution/WriteEffect
+    (:extends [:kotoba/Resource])
+    (:implements [:oil-distribution/DomainGovernedArtifact])
+    (:primary-key :oil-distribution/entityId)
+    (:required [:oil-distribution/entityId :oil-distribution/effectOp :oil-distribution/payloadSizeBytes :oil-distribution/queuedAt :oil-distribution/isExecuted])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A data-only effect record (mst/put-record) that describes a write operation but is not executed by this repository."))
+
+  (relation :oil-distribution/terminalServesHub
+    (:from :oil-distribution/ProductTerminal)
+    (:to :oil-distribution/DistributionHub)
+    (:foreign-key :oil-distribution/entityId))
+
+  (relation :oil-distribution/hubReceivesEffect
+    (:from :oil-distribution/DistributionHub)
+    (:to :oil-distribution/WriteEffect)
+    (:foreign-key :oil-distribution/entityId))
+
+  (relation :oil-distribution/manifestDeclaresPipeline
+    (:from :oil-distribution/ActorManifest)
+    (:to :oil-distribution/CellPlan)
+    (:foreign-key :oil-distribution/entityId))
+
+  (relation :oil-distribution/attestationGatesEffect
+    (:from :oil-distribution/AttestationRecord)
+    (:to :oil-distribution/WriteEffect)
+    (:foreign-key :oil-distribution/entityId))
+
+  (relation :oil-distribution/planTargetsTerminal
+    (:from :oil-distribution/CellPlan)
+    (:to :oil-distribution/ProductTerminal)
+    (:foreign-key :oil-distribution/entityId))
+
+  (action :oil-distribution/register-product-terminal
+    (:target :oil-distribution/ProductTerminal)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Registers a new downstream product terminal into the distribution ontology."))
+
+  (action :oil-distribution/validate-attestation-gate
+    (:target :oil-distribution/AttestationRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Checks whether all seven required attestations are present before allowing effect emission."))
+
+  (action :oil-distribution/generate-cell-plan
+    (:target :oil-distribution/CellPlan)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Produces a declarative plan describing what records would be written and where."))
+
+  (action :oil-distribution/queue-write-effect
+    (:target :oil-distribution/WriteEffect)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Queues a data-only write effect for downstream execution by an external executor."))
+
+  (action :oil-distribution/update-actor-manifest
+    (:target :oil-distribution/ActorManifest)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Updates the JSON-LD descriptor snapshot with new pipeline or identity declarations."))
+
+)
