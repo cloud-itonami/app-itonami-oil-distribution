@@ -1,8 +1,8 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { DistributionHub } from './DistributionHub.js';
 import type { AttestationRecord } from './AttestationRecord.js';
+import type { CellPlan } from './CellPlan.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,24 +18,32 @@ import type {
 
 export namespace WriteEffect {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'effectOp'
+    | 'effectDigest'
+    | 'effectPayload'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isExecuted'
-    | 'payloadSizeBytes'
-    | 'queuedAt'
+    | 'ontologyVerificationState'
+    | 'queuedTimestamp'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly gatingAttestation: $SingleLinkAccessor<AttestationRecord>;
-    readonly sourceHub: $SingleLinkAccessor<DistributionHub>;
+    readonly originatingPlan: $SingleLinkAccessor<CellPlan>;
+    readonly requiredAttestations: AttestationRecord.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -45,9 +53,15 @@ export namespace WriteEffect {
     /**
      *   property status: active
      *
-     *   display name: 'EffectOp'
+     *   display name: 'EffectDigest'
      */
-    readonly effectOp: $PropType['string'] | undefined;
+    readonly effectDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EffectPayload'
+     */
+    readonly effectPayload: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -75,21 +89,21 @@ export namespace WriteEffect {
     /**
      *   property status: active
      *
-     *   display name: 'IsExecuted'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isExecuted: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PayloadSizeBytes'
+     *   display name: 'QueuedTimestamp'
      */
-    readonly payloadSizeBytes: $PropType['integer'] | undefined;
+    readonly queuedTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'QueuedAt'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly queuedAt: $PropType['timestamp'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -132,7 +146,7 @@ export interface WriteEffect extends $ObjectTypeDefinition {
     strictProps: WriteEffect.StrictProps;
     requiredProps: 'entityId';
     apiName: 'WriteEffect';
-    description: 'A data-only effect record (mst/put-record) that describes a write operation but is not executed by this repository.';
+    description: 'A data record describing a proposed write operation (e.g., mst/put-record) that is not executed by this repository.';
     displayName: 'Write Effect';
     icon: {
       type: 'blueprint';
@@ -141,19 +155,25 @@ export interface WriteEffect extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      gatingAttestation: $ObjectMetadata.Link<AttestationRecord, false>;
-      sourceHub: $ObjectMetadata.Link<DistributionHub, false>;
+      originatingPlan: $ObjectMetadata.Link<CellPlan, false>;
+      requiredAttestations: $ObjectMetadata.Link<AttestationRecord, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -163,9 +183,15 @@ export interface WriteEffect extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EffectOp'
+       *   display name: 'EffectDigest'
        */
-      effectOp: $PropertyDef<'string', 'nullable', 'single'>;
+      effectDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EffectPayload'
+       */
+      effectPayload: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -193,21 +219,21 @@ export interface WriteEffect extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsExecuted'
+       *   display name: 'OntologyVerificationState'
        */
-      isExecuted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PayloadSizeBytes'
+       *   display name: 'QueuedTimestamp'
        */
-      payloadSizeBytes: $PropertyDef<'integer', 'nullable', 'single'>;
+      queuedTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'QueuedAt'
+       *   display name: 'RepositoryAnchorId'
        */
-      queuedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

@@ -11,23 +11,23 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace validateAttestationGate {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    attestationCount: {
-      displayName: 'AttestationCount';
+    attestationDigest: {
+      displayName: 'AttestationDigest';
       multiplicity: false;
       nullable: false;
-      type: 'integer';
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
-    };
-    didIdentifier: {
-      displayName: 'DidIdentifier';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -47,10 +47,10 @@ export namespace validateAttestationGate {
       nullable: false;
       type: 'string';
     };
-    gatePassed: {
-      displayName: 'GatePassed';
+    gateSatisfied: {
+      displayName: 'GateSatisfied';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'boolean';
     };
     governanceStatus: {
@@ -59,11 +59,23 @@ export namespace validateAttestationGate {
       nullable: false;
       type: 'string';
     };
-    issuedAt: {
-      displayName: 'IssuedAt';
+    issuedTimestamp: {
+      displayName: 'IssuedTimestamp';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -80,14 +92,14 @@ export namespace validateAttestationGate {
   };
 
   /**
-   * Checks whether all seven required attestations are present before allowing effect emission.
+   * Validates whether all seven required attestations are satisfied before allowing effects.
    */
   export interface Params {
-    readonly attestationCount: ActionParam.PrimitiveType<'integer'>;
+    readonly attestationDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
-
-    readonly didIdentifier: ActionParam.PrimitiveType<'string'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -95,11 +107,15 @@ export namespace validateAttestationGate {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly gatePassed?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly gateSatisfied: ActionParam.PrimitiveType<'boolean'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly issuedAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly issuedTimestamp: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +125,7 @@ export namespace validateAttestationGate {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Checks whether all seven required attestations are present before allowing effect emission.
+     * Validates whether all seven required attestations are satisfied before allowing effects.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: validateAttestationGate.Params,
@@ -124,28 +140,30 @@ export namespace validateAttestationGate {
 }
 
 /**
- * Checks whether all seven required attestations are present before allowing effect emission.
+ * Validates whether all seven required attestations are satisfied before allowing effects.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"integer">} attestationCount
+ * @param {ActionParam.PrimitiveType<"string">} attestationDigest
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} didIdentifier
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"boolean">} [gatePassed]
+ * @param {ActionParam.PrimitiveType<"boolean">} gateSatisfied
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"timestamp">} issuedAt
+ * @param {ActionParam.PrimitiveType<"timestamp">} issuedTimestamp
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface validateAttestationGate extends ActionDefinition<validateAttestationGate.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'validateAttestationGate';
-    description: 'Checks whether all seven required attestations are present before allowing effect emission.';
+    description: 'Validates whether all seven required attestations are satisfied before allowing effects.';
     displayName: 'Validate Attestation Gate';
     modifiedEntities: {
       AttestationRecord: {

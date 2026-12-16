@@ -2,6 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { WriteEffect } from './WriteEffect.js';
+import type { ActorManifest } from './ActorManifest.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,41 +18,44 @@ import type {
 
 export namespace AttestationRecord {
   export type PropertyKeys =
-    | 'attestationCount'
+    | 'attestationDigest'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'didIdentifier'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'gatePassed'
+    | 'gateSatisfied'
     | 'governanceStatus'
-    | 'issuedAt'
+    | 'issuedTimestamp'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly gatedEffects: WriteEffect.ObjectSet;
+    readonly authorizingEffects: $SingleLinkAccessor<WriteEffect>;
+    readonly gatingManifest: $SingleLinkAccessor<ActorManifest>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AttestationCount'
+     *   display name: 'AttestationDigest'
      */
-    readonly attestationCount: $PropType['integer'] | undefined;
+    readonly attestationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'DidIdentifier'
-     */
-    readonly didIdentifier: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -73,9 +77,9 @@ export namespace AttestationRecord {
     /**
      *   property status: active
      *
-     *   display name: 'GatePassed'
+     *   display name: 'GateSatisfied'
      */
-    readonly gatePassed: $PropType['boolean'] | undefined;
+    readonly gateSatisfied: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -85,9 +89,21 @@ export namespace AttestationRecord {
     /**
      *   property status: active
      *
-     *   display name: 'IssuedAt'
+     *   display name: 'IssuedTimestamp'
      */
-    readonly issuedAt: $PropType['timestamp'] | undefined;
+    readonly issuedTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +146,7 @@ export interface AttestationRecord extends $ObjectTypeDefinition {
     strictProps: AttestationRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'AttestationRecord';
-    description: 'A signed attestation artifact required by the murakumo gate before any write effect is emitted.';
+    description: 'An attestation gate record that must be satisfied before any write effect can be emitted.';
     displayName: 'Attestation Record';
     icon: {
       type: 'blueprint';
@@ -139,13 +155,14 @@ export interface AttestationRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      gatedEffects: $ObjectMetadata.Link<WriteEffect, true>;
+      authorizingEffects: $ObjectMetadata.Link<WriteEffect, false>;
+      gatingManifest: $ObjectMetadata.Link<ActorManifest, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -154,21 +171,21 @@ export interface AttestationRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AttestationCount'
+       *   display name: 'AttestationDigest'
        */
-      attestationCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      attestationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'DidIdentifier'
-       */
-      didIdentifier: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -190,9 +207,9 @@ export interface AttestationRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'GatePassed'
+       *   display name: 'GateSatisfied'
        */
-      gatePassed: $PropertyDef<'boolean', 'nullable', 'single'>;
+      gateSatisfied: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -202,9 +219,21 @@ export interface AttestationRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IssuedAt'
+       *   display name: 'IssuedTimestamp'
        */
-      issuedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      issuedTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

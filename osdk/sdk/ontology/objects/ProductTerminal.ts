@@ -3,6 +3,8 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { DistributionHub } from './DistributionHub.js';
 import type { CellPlan } from './CellPlan.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,19 +20,23 @@ import type {
 
 export namespace ProductTerminal {
   export type PropertyKeys =
-    | 'capacityBpd'
-    | 'commissionDate'
+    | 'canonicalTargetId'
+    | 'capacityBarrelsPerDay'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isActive'
+    | 'lastRegistrationTimestamp'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'terminalCode'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
     readonly servedHubs: DistributionHub.ObjectSet;
     readonly targetingPlans: $SingleLinkAccessor<CellPlan>;
   }
@@ -39,15 +45,15 @@ export namespace ProductTerminal {
     /**
      *   property status: active
      *
-     *   display name: 'CapacityBpd'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly capacityBpd: $PropType['integer'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'CommissionDate'
+     *   display name: 'CapacityBarrelsPerDay'
      */
-    readonly commissionDate: $PropType['timestamp'] | undefined;
+    readonly capacityBarrelsPerDay: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -81,9 +87,21 @@ export namespace ProductTerminal {
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'LastRegistrationTimestamp'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly lastRegistrationTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -132,7 +150,7 @@ export interface ProductTerminal extends $ObjectTypeDefinition {
     strictProps: ProductTerminal.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ProductTerminal';
-    description: 'A downstream facility where refined petroleum products are loaded for distribution.';
+    description: 'A downstream product terminal where refined oil products are received and dispatched to distribution hubs.';
     displayName: 'Product Terminal';
     icon: {
       type: 'blueprint';
@@ -141,12 +159,14 @@ export interface ProductTerminal extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
       servedHubs: $ObjectMetadata.Link<DistributionHub, true>;
       targetingPlans: $ObjectMetadata.Link<CellPlan, false>;
     };
@@ -157,15 +177,15 @@ export interface ProductTerminal extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CapacityBpd'
+       *   display name: 'CanonicalTargetId'
        */
-      capacityBpd: $PropertyDef<'integer', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'CommissionDate'
+       *   display name: 'CapacityBarrelsPerDay'
        */
-      commissionDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      capacityBarrelsPerDay: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -199,9 +219,21 @@ export interface ProductTerminal extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'LastRegistrationTimestamp'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      lastRegistrationTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

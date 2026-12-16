@@ -2,7 +2,6 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { ProductTerminal } from './ProductTerminal.js';
-import type { WriteEffect } from './WriteEffect.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,24 +17,38 @@ import type {
 
 export namespace DistributionHub {
   export type PropertyKeys =
+    | 'activationTimestamp'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'hubCode'
-    | 'isLocked'
-    | 'lastInventoryCheck'
-    | 'storageCapacityM3'
+    | 'ontologyVerificationState'
+    | 'operationalStatus'
+    | 'repositoryAnchorId'
+    | 'storageCapacityLiters'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly pendingEffects: WriteEffect.ObjectSet;
     readonly servingTerminals: $SingleLinkAccessor<ProductTerminal>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'ActivationTimestamp'
+     */
+    readonly activationTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -75,21 +88,27 @@ export namespace DistributionHub {
     /**
      *   property status: active
      *
-     *   display name: 'IsLocked'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isLocked: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastInventoryCheck'
+     *   display name: 'OperationalStatus'
      */
-    readonly lastInventoryCheck: $PropType['timestamp'] | undefined;
+    readonly operationalStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'StorageCapacityM3'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly storageCapacityM3: $PropType['integer'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StorageCapacityLiters'
+     */
+    readonly storageCapacityLiters: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -132,7 +151,7 @@ export interface DistributionHub extends $ObjectTypeDefinition {
     strictProps: DistributionHub.StrictProps;
     requiredProps: 'entityId';
     apiName: 'DistributionHub';
-    description: 'An intermediate wholesale hub that receives product from terminals and routes it to downstream buyers.';
+    description: 'A downstream distribution hub that receives product from terminals and coordinates final market delivery.';
     displayName: 'Distribution Hub';
     icon: {
       type: 'blueprint';
@@ -141,19 +160,30 @@ export interface DistributionHub extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      pendingEffects: $ObjectMetadata.Link<WriteEffect, true>;
       servingTerminals: $ObjectMetadata.Link<ProductTerminal, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'ActivationTimestamp'
+       */
+      activationTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -193,21 +223,27 @@ export interface DistributionHub extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsLocked'
+       *   display name: 'OntologyVerificationState'
        */
-      isLocked: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastInventoryCheck'
+       *   display name: 'OperationalStatus'
        */
-      lastInventoryCheck: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      operationalStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'StorageCapacityM3'
+       *   display name: 'RepositoryAnchorId'
        */
-      storageCapacityM3: $PropertyDef<'integer', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StorageCapacityLiters'
+       */
+      storageCapacityLiters: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
