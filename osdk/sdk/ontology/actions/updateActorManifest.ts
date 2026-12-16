@@ -11,10 +11,10 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace updateActorManifest {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    actorName: {
-      displayName: 'ActorName';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -22,6 +22,12 @@ export namespace updateActorManifest {
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
+    };
+    didIdentifier: {
+      displayName: 'DidIdentifier';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -47,23 +53,35 @@ export namespace updateActorManifest {
       nullable: false;
       type: 'string';
     };
-    lastUpdated: {
-      displayName: 'LastUpdated';
+    manifestDigest: {
+      displayName: 'ManifestDigest';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'string';
     };
-    manifestSizeBytes: {
-      displayName: 'ManifestSizeBytes';
+    pipelineCount: {
+      displayName: 'PipelineCount';
       multiplicity: false;
       nullable: false;
       type: 'integer';
     };
-    segmentDeclaration: {
-      displayName: 'SegmentDeclaration';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
+    };
+    snapshotTimestamp: {
+      displayName: 'SnapshotTimestamp';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -80,12 +98,14 @@ export namespace updateActorManifest {
   };
 
   /**
-   * Updates the JSON-LD descriptor snapshot with new pipeline or identity declarations.
+   * Updates the descriptor snapshot reflecting the actor's declared requirements and pipelines.
    */
   export interface Params {
-    readonly actorName: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly didIdentifier: ActionParam.PrimitiveType<'string'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -95,11 +115,15 @@ export namespace updateActorManifest {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly lastUpdated?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly manifestDigest: ActionParam.PrimitiveType<'string'>;
 
-    readonly manifestSizeBytes: ActionParam.PrimitiveType<'integer'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly segmentDeclaration: ActionParam.PrimitiveType<'string'>;
+    readonly pipelineCount: ActionParam.PrimitiveType<'integer'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly snapshotTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +133,7 @@ export namespace updateActorManifest {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Updates the JSON-LD descriptor snapshot with new pipeline or identity declarations.
+     * Updates the descriptor snapshot reflecting the actor's declared requirements and pipelines.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: updateActorManifest.Params,
@@ -124,28 +148,31 @@ export namespace updateActorManifest {
 }
 
 /**
- * Updates the JSON-LD descriptor snapshot with new pipeline or identity declarations.
+ * Updates the descriptor snapshot reflecting the actor's declared requirements and pipelines.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} actorName
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"string">} didIdentifier
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastUpdated]
- * @param {ActionParam.PrimitiveType<"integer">} manifestSizeBytes
- * @param {ActionParam.PrimitiveType<"string">} segmentDeclaration
+ * @param {ActionParam.PrimitiveType<"string">} manifestDigest
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"integer">} pipelineCount
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [snapshotTimestamp]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface updateActorManifest extends ActionDefinition<updateActorManifest.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'updateActorManifest';
-    description: 'Updates the JSON-LD descriptor snapshot with new pipeline or identity declarations.';
+    description: "Updates the descriptor snapshot reflecting the actor's declared requirements and pipelines.";
     displayName: 'Update Actor Manifest';
     modifiedEntities: {
       ActorManifest: {

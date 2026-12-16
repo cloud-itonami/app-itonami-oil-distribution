@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace generateCellPlan {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -29,22 +35,16 @@ export namespace generateCellPlan {
       nullable: false;
       type: 'string';
     };
-    estimatedRecordCount: {
-      displayName: 'EstimatedRecordCount';
-      multiplicity: false;
-      nullable: false;
-      type: 'integer';
-    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    generatedAt: {
-      displayName: 'GeneratedAt';
+    generatedTimestamp: {
+      displayName: 'GeneratedTimestamp';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'timestamp';
     };
     governanceStatus: {
@@ -53,17 +53,29 @@ export namespace generateCellPlan {
       nullable: false;
       type: 'string';
     };
-    planVersion: {
-      displayName: 'PlanVersion';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    planDigest: {
+      displayName: 'PlanDigest';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    targetPipeline: {
-      displayName: 'TargetPipeline';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    targetCellCount: {
+      displayName: 'TargetCellCount';
       multiplicity: false;
       nullable: false;
-      type: 'string';
+      type: 'integer';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -80,26 +92,30 @@ export namespace generateCellPlan {
   };
 
   /**
-   * Produces a declarative plan describing what records would be written and where.
+   * Generates a cell plan describing what data would be written and where, without executing the write.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
     readonly entityId: ActionParam.PrimitiveType<'string'>;
 
-    readonly estimatedRecordCount: ActionParam.PrimitiveType<'integer'>;
-
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly generatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly generatedTimestamp: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly planVersion: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly targetPipeline: ActionParam.PrimitiveType<'string'>;
+    readonly planDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly targetCellCount: ActionParam.PrimitiveType<'integer'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +125,7 @@ export namespace generateCellPlan {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Produces a declarative plan describing what records would be written and where.
+     * Generates a cell plan describing what data would be written and where, without executing the write.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: generateCellPlan.Params,
@@ -124,28 +140,30 @@ export namespace generateCellPlan {
 }
 
 /**
- * Produces a declarative plan describing what records would be written and where.
+ * Generates a cell plan describing what data would be written and where, without executing the write.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
- * @param {ActionParam.PrimitiveType<"integer">} estimatedRecordCount
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"timestamp">} [generatedAt]
+ * @param {ActionParam.PrimitiveType<"timestamp">} generatedTimestamp
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} planVersion
- * @param {ActionParam.PrimitiveType<"string">} targetPipeline
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} planDigest
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"integer">} targetCellCount
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface generateCellPlan extends ActionDefinition<generateCellPlan.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'generateCellPlan';
-    description: 'Produces a declarative plan describing what records would be written and where.';
+    description: 'Generates a cell plan describing what data would be written and where, without executing the write.';
     displayName: 'Generate Cell Plan';
     modifiedEntities: {
       CellPlan: {

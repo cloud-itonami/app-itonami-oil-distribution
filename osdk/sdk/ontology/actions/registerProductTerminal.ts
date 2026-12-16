@@ -11,17 +11,17 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace registerProductTerminal {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    capacityBpd: {
-      displayName: 'CapacityBpd';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    capacityBarrelsPerDay: {
+      displayName: 'CapacityBarrelsPerDay';
       multiplicity: false;
       nullable: false;
       type: 'integer';
-    };
-    commissionDate: {
-      displayName: 'CommissionDate';
-      multiplicity: false;
-      nullable: false;
-      type: 'timestamp';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -53,11 +53,23 @@ export namespace registerProductTerminal {
       nullable: false;
       type: 'string';
     };
-    isActive: {
-      displayName: 'IsActive';
+    lastRegistrationTimestamp: {
+      displayName: 'LastRegistrationTimestamp';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     terminalCode: {
       displayName: 'TerminalCode';
@@ -80,12 +92,12 @@ export namespace registerProductTerminal {
   };
 
   /**
-   * Registers a new downstream product terminal into the distribution ontology.
+   * Registers a new product terminal in the downstream distribution graph.
    */
   export interface Params {
-    readonly capacityBpd: ActionParam.PrimitiveType<'integer'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly commissionDate: ActionParam.PrimitiveType<'timestamp'>;
+    readonly capacityBarrelsPerDay: ActionParam.PrimitiveType<'integer'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -97,7 +109,11 @@ export namespace registerProductTerminal {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isActive?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly lastRegistrationTimestamp: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly terminalCode: ActionParam.PrimitiveType<'string'>;
 
@@ -109,7 +125,7 @@ export namespace registerProductTerminal {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Registers a new downstream product terminal into the distribution ontology.
+     * Registers a new product terminal in the downstream distribution graph.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: registerProductTerminal.Params,
@@ -124,20 +140,22 @@ export namespace registerProductTerminal {
 }
 
 /**
- * Registers a new downstream product terminal into the distribution ontology.
+ * Registers a new product terminal in the downstream distribution graph.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"integer">} capacityBpd
- * @param {ActionParam.PrimitiveType<"timestamp">} commissionDate
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"integer">} capacityBarrelsPerDay
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
+ * @param {ActionParam.PrimitiveType<"timestamp">} lastRegistrationTimestamp
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"string">} terminalCode
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
@@ -145,7 +163,7 @@ export namespace registerProductTerminal {
 export interface registerProductTerminal extends ActionDefinition<registerProductTerminal.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'registerProductTerminal';
-    description: 'Registers a new downstream product terminal into the distribution ontology.';
+    description: 'Registers a new product terminal in the downstream distribution graph.';
     displayName: 'Register Product Terminal';
     modifiedEntities: {
       ProductTerminal: {

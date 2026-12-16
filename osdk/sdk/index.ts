@@ -15,6 +15,8 @@ export {
   AttestationRecord,
   CellPlan,
   DistributionHub,
+  RepositoryAnchor,
+  SekaiShushuDomain,
   ProductTerminal,
   WriteEffect,
 } from './ontology/objects.js';
